@@ -41,6 +41,10 @@ unsigned long millis()
 
     return static_cast<unsigned long>(duration.count());
 }
+
+double radians(double deg) { return deg * M_PI / 180; }
+double degrees(double rad) { return rad * 180 / M_PI; }
+double sq(double v) { return (v * v); }
 #endif
 
 TinyGPSPlus::TinyGPSPlus()
@@ -172,7 +176,7 @@ bool TinyGPSPlus::endOfTermHandler()
   // If it's the checksum term, and the checksum checks out, commit
   if (isChecksumTerm)
   {
-    byte checksum = 16 * fromHex(term[0]) + fromHex(term[1]);
+    unsigned char checksum = 16 * fromHex(term[0]) + fromHex(term[1]);
     if (checksum == parity)
     {
       passedChecksumCount++;

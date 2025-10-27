@@ -21,13 +21,13 @@ License along with this library; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-
-
 #ifndef __TinyGPSPlus_h
 #define __TinyGPSPlus_h
 
 #include <inttypes.h>
-#include "Arduino.h"
+//#include "Arduino.h"
+#include <chrono>
+#include <cmath>
 #include <limits.h>
 
 #define _GPS_VERSION "1.1.0" // software version of this library
@@ -39,6 +39,15 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define _GPS_FEET_PER_METER 3.2808399
 #define _GPS_MAX_FIELD_SIZE 15
 #define _GPS_EARTH_MEAN_RADIUS 6371009 // old: 6372795
+
+
+#if !defined(ARDUINO) && !defined(__AVR__)
+#define TWO_PI M_PI_2
+unsigned long millis();
+double radians(double deg);
+double degrees(double rad);
+double sq(double);
+#endif
 
 struct RawDegrees
 {
