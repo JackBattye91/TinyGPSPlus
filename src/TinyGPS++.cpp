@@ -32,7 +32,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #if !defined(ARDUINO) && !defined(__AVR__)
 // Alternate implementation of millis() that relies on std
-unsigned long millis()
+unsigned long TinyGPSPlus::millis()
 {
     static auto start_time = std::chrono::high_resolution_clock::now();
 
@@ -42,12 +42,12 @@ unsigned long millis()
     return static_cast<unsigned long>(duration.count());
 }
 
-double radians(double deg) { return deg * M_PI / 180; }
-double degrees(double rad) { return rad * 180 / M_PI; }
-double sq(double v) { return (v * v); }
+double TinyGPSPlus::radians(double deg) { return deg * M_PI / 180; }
+double TinyGPSPlus::degrees(double rad) { return rad * 180 / M_PI; }
+double TinyGPSPlus::sq(double v) { return (v * v); }
 #endif
 
-TinyGPSPlus::TinyGPSPlus()
+TinyGPSPlus::TinyGPSPlus::TinyGPSPlus()
   :  parity(0)
   ,  isChecksumTerm(false)
   ,  curSentenceType(GPS_SENTENCE_OTHER)
@@ -68,7 +68,7 @@ TinyGPSPlus::TinyGPSPlus()
 // public methods
 //
 
-bool TinyGPSPlus::encode(char c)
+bool TinyGPSPlus::TinyGPSPlus::encode(char c)
 {
   ++encodedCharCount;
 
@@ -115,7 +115,7 @@ bool TinyGPSPlus::encode(char c)
 //
 // internal utilities
 //
-int TinyGPSPlus::fromHex(char a)
+int TinyGPSPlus::TinyGPSPlus::fromHex(char a)
 {
   if (a >= 'A' && a <= 'F')
     return a - 'A' + 10;
@@ -127,7 +127,7 @@ int TinyGPSPlus::fromHex(char a)
 
 // static
 // Parse a (potentially negative) number with up to 2 decimal digits -xxxx.yy
-int32_t TinyGPSPlus::parseDecimal(const char *term)
+int32_t TinyGPSPlus::TinyGPSPlus::parseDecimal(const char* term)
 {
   bool negative = *term == '-';
   if (negative) ++term;
@@ -144,7 +144,7 @@ int32_t TinyGPSPlus::parseDecimal(const char *term)
 
 // static
 // Parse degrees in that funny NMEA format DDMM.MMMM
-void TinyGPSPlus::parseDegrees(const char *term, RawDegrees &deg)
+void TinyGPSPlus::TinyGPSPlus::parseDegrees(const char* term, RawDegrees& deg)
 {
   uint32_t leftOfDecimal = (uint32_t)atol(term);
   uint16_t minutes = (uint16_t)(leftOfDecimal % 100);
@@ -171,7 +171,7 @@ void TinyGPSPlus::parseDegrees(const char *term, RawDegrees &deg)
 
 // Processes a just-completed term
 // Returns true if new sentence has just passed checksum test and is validated
-bool TinyGPSPlus::endOfTermHandler()
+bool TinyGPSPlus::TinyGPSPlus::endOfTermHandler()
 {
   // If it's the checksum term, and the checksum checks out, commit
   if (isChecksumTerm)
@@ -301,7 +301,7 @@ bool TinyGPSPlus::endOfTermHandler()
 }
 
 /* static */
-double TinyGPSPlus::distanceBetween(double lat1, double long1, double lat2, double long2)
+double TinyGPSPlus::TinyGPSPlus::distanceBetween(double lat1, double long1, double lat2, double long2)
 {
   // returns distance in meters between two positions, both specified
   // as signed decimal-degrees latitude and longitude. Uses great-circle
@@ -326,7 +326,7 @@ double TinyGPSPlus::distanceBetween(double lat1, double long1, double lat2, doub
   return delta * _GPS_EARTH_MEAN_RADIUS;
 }
 
-double TinyGPSPlus::courseTo(double lat1, double long1, double lat2, double long2)
+double TinyGPSPlus::TinyGPSPlus::courseTo(double lat1, double long1, double lat2, double long2)
 {
   // returns course in degrees (North=0, West=270) from position 1 to position 2,
   // both specified as signed decimal-degrees latitude and longitude.
@@ -346,14 +346,14 @@ double TinyGPSPlus::courseTo(double lat1, double long1, double lat2, double long
   return degrees(a2);
 }
 
-const char *TinyGPSPlus::cardinal(double course)
+const char* TinyGPSPlus::TinyGPSPlus::cardinal(double course)
 {
   static const char* directions[] = {"N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"};
   int direction = (int)((course + 11.25f) / 22.5f);
   return directions[direction % 16];
 }
 
-void TinyGPSLocation::commit()
+void TinyGPSPlus::TinyGPSLocation::commit()
 {
    rawLatData = rawNewLatData;
    rawLngData = rawNewLngData;
@@ -363,127 +363,127 @@ void TinyGPSLocation::commit()
    valid = updated = true;
 }
 
-void TinyGPSLocation::setLatitude(const char *term)
+void TinyGPSPlus::TinyGPSLocation::setLatitude(const char* term)
 {
    TinyGPSPlus::parseDegrees(term, rawNewLatData);
 }
 
-void TinyGPSLocation::setLongitude(const char *term)
+void TinyGPSPlus::TinyGPSLocation::setLongitude(const char* term)
 {
    TinyGPSPlus::parseDegrees(term, rawNewLngData);
 }
 
-double TinyGPSLocation::lat()
+double TinyGPSPlus::TinyGPSLocation::lat()
 {
    updated = false;
    double ret = rawLatData.deg + rawLatData.billionths / 1000000000.0;
    return rawLatData.negative ? -ret : ret;
 }
 
-double TinyGPSLocation::lng()
+double TinyGPSPlus::TinyGPSLocation::lng()
 {
    updated = false;
    double ret = rawLngData.deg + rawLngData.billionths / 1000000000.0;
    return rawLngData.negative ? -ret : ret;
 }
 
-void TinyGPSDate::commit()
+void TinyGPSPlus::TinyGPSDate::commit()
 {
    date = newDate;
    lastCommitTime = millis();
    valid = updated = true;
 }
 
-void TinyGPSTime::commit()
+void TinyGPSPlus::TinyGPSTime::commit()
 {
    time = newTime;
    lastCommitTime = millis();
    valid = updated = true;
 }
 
-void TinyGPSTime::setTime(const char *term)
+void TinyGPSPlus::TinyGPSTime::setTime(const char* term)
 {
    newTime = (uint32_t)TinyGPSPlus::parseDecimal(term);
 }
 
-void TinyGPSDate::setDate(const char *term)
+void TinyGPSPlus::TinyGPSDate::setDate(const char* term)
 {
    newDate = atol(term);
 }
 
-uint16_t TinyGPSDate::year()
+uint16_t TinyGPSPlus::TinyGPSDate::year()
 {
    updated = false;
    uint16_t year = date % 100;
    return year + 2000;
 }
 
-uint8_t TinyGPSDate::month()
+uint8_t TinyGPSPlus::TinyGPSDate::month()
 {
    updated = false;
    return (date / 100) % 100;
 }
 
-uint8_t TinyGPSDate::day()
+uint8_t TinyGPSPlus::TinyGPSDate::day()
 {
    updated = false;
    return date / 10000;
 }
 
-uint8_t TinyGPSTime::hour()
+uint8_t TinyGPSPlus::TinyGPSTime::hour()
 {
    updated = false;
    return time / 1000000;
 }
 
-uint8_t TinyGPSTime::minute()
+uint8_t TinyGPSPlus::TinyGPSTime::minute()
 {
    updated = false;
    return (time / 10000) % 100;
 }
 
-uint8_t TinyGPSTime::second()
+uint8_t TinyGPSPlus::TinyGPSTime::second()
 {
    updated = false;
    return (time / 100) % 100;
 }
 
-uint8_t TinyGPSTime::centisecond()
+uint8_t TinyGPSPlus::TinyGPSTime::centisecond()
 {
    updated = false;
    return time % 100;
 }
 
-void TinyGPSDecimal::commit()
+void TinyGPSPlus::TinyGPSDecimal::commit()
 {
    val = newval;
    lastCommitTime = millis();
    valid = updated = true;
 }
 
-void TinyGPSDecimal::set(const char *term)
+void TinyGPSPlus::TinyGPSDecimal::set(const char* term)
 {
    newval = TinyGPSPlus::parseDecimal(term);
 }
 
-void TinyGPSInteger::commit()
+void TinyGPSPlus::TinyGPSInteger::commit()
 {
    val = newval;
    lastCommitTime = millis();
    valid = updated = true;
 }
 
-void TinyGPSInteger::set(const char *term)
+void TinyGPSPlus::TinyGPSInteger::set(const char* term)
 {
    newval = atol(term);
 }
 
-TinyGPSCustom::TinyGPSCustom(TinyGPSPlus &gps, const char *_sentenceName, int _termNumber)
+TinyGPSPlus::TinyGPSCustom::TinyGPSCustom(TinyGPSPlus& gps, const char* _sentenceName, int _termNumber)
 {
    begin(gps, _sentenceName, _termNumber);
 }
 
-void TinyGPSCustom::begin(TinyGPSPlus &gps, const char *_sentenceName, int _termNumber)
+void TinyGPSPlus::TinyGPSCustom::begin(TinyGPSPlus &gps, const char *_sentenceName, int _termNumber)
 {
    lastCommitTime = 0;
    updated = valid = false;
@@ -496,19 +496,19 @@ void TinyGPSCustom::begin(TinyGPSPlus &gps, const char *_sentenceName, int _term
    gps.insertCustom(this, _sentenceName, _termNumber);
 }
 
-void TinyGPSCustom::commit()
+void TinyGPSPlus::TinyGPSCustom::commit()
 {
    strcpy(this->buffer, this->stagingBuffer);
    lastCommitTime = millis();
    valid = updated = true;
 }
 
-void TinyGPSCustom::set(const char *term)
+void TinyGPSPlus::TinyGPSCustom::set(const char *term)
 {
    strncpy(this->stagingBuffer, term, sizeof(this->stagingBuffer) - 1);
 }
 
-void TinyGPSPlus::insertCustom(TinyGPSCustom *pElt, const char *sentenceName, int termNumber)
+void TinyGPSPlus::TinyGPSPlus::insertCustom(TinyGPSCustom* pElt, const char* sentenceName, int termNumber)
 {
    TinyGPSCustom **ppelt;
 
